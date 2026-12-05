@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budgie World</title>
+<style>
+body{margin:0;background:#e8f1e5;color:#244333;font-family:tahoma;text-align:center}
+header{background:#174d38;color:white;padding:18px}
+h1{margin:5px}
+main{padding:12px;max-width:650px;margin:auto}
+.cage{background:linear-gradient(#e9f5e9,#b9d8bd);border:7px solid #879b8d;border-radius:18px;margin:15px 0;padding:15px;box-shadow:0 4px 12px #0002}
+.birds{display:flex;justify-content:space-around;flex-wrap:wrap}
+.bird{font-size:58px;padding:12px}
+.name{font-size:14px;font-weight:bold}
+.info{background:#fff;padding:10px;border-radius:12px;margin:8px}
+button{background:#20734e;color:white;border:0;border-radius:12px;padding:13px;margin:5px;font-size:15px}
+button:active{background:#12432e}
+.bar{background:#d6e0d6;border-radius:10px;height:12px;margin:5px}
+.fill{height:12px;border-radius:10px;background:#48a66b}
+</style>
+</head>
+<body>
+<header>
+<h1>🐦 Budgie World</h1>
+<p>دنیای مرغ عشق‌ها</p>
+</header>
+<main>
+<h2>قفس اول ـ جفت سبز</h2>
+<div class="cage">
+<div class="birds">
+<div><div class="bird">🦜</div><div class="name">سبز نر</div></div>
+<div><div class="bird">🦜</div><div class="name">سبز ماده</div></div>
+</div>
+🥣 غذا　 💧 آب　 🪺 لانه　 🪵 نشیمن
+</div>
+
+<h2>قفس دوم ـ جفت آبی</h2>
+<div class="cage">
+<div class="birds">
+<div><div class="bird">🦜</div><div class="name">آبی نر</div></div>
+<div><div class="bird">🦜</div><div class="name">آبی ماده</div></div>
+</div>
+🥣 غذا　 💧 آب　 🪺 لانه　 🪵 نشیمن
+</div>
+
+<div class="info">
+<h3>مراقبت از پرنده‌ها</h3>
+<button onclick="feed()">🥣 غذا دادن</button>
+<button onclick="water()">💧 آب دادن</button>
+<button onclick="play()">🪀 بازی کردن</button>
+</div>
+
+<div class="info">
+<h3>وضعیت پرنده‌ها</h3>
+<p id="status">پرنده‌ها خوشحال هستند.</p>
+<p>غذا</p><div class="bar"><div id="foodbar" class="fill" style="width:80%"></div></div>
+<p>آب</p><div class="bar"><div id="waterbar" class="fill" style="width:80%"></div></div>
+<p>بازی</p><div class="bar"><div id="playbar" class="fill" style="width:80%"></div></div>
+</div>
+
+<div class="info">
+<h3>تنظیمات گرافیک</h3>
+<select id="quality" onchange="qualityChange()">
+<option>خودکار</option>
+<option>پایین</option>
+<option>متوسط</option>
+<option>بالا</option>
+</select>
+<p id="qualityText">کیفیت خودکار فعال است.</p>
+</div>
+</main>
+
+<script>
+let foodLevel=80,waterLevel=80,playLevel=80;
+function update(){
+document.getElementById('foodbar').style.width=foodLevel+'%';
+document.getElementById('waterbar').style.width=waterLevel+'%';
+document.getElementById('playbar').style.width=playLevel+'%';
+let s='پرنده‌ها خوشحال هستند.';
+if(foodLevel<30)s='پرنده‌ها گرسنه هستند!';
+else if(waterLevel<30)s='پرنده‌ها تشنه هستند!';
+else if(playLevel<30)s='پرنده‌ها به بازی نیاز دارند.';
+document.getElementById('status').textContent=s;
+}
+function feed(){foodLevel=Math.min(100,foodLevel+25);update();}
+function water(){waterLevel=Math.min(100,waterLevel+25);update();}
+function play(){playLevel=Math.min(100,playLevel+25);update();}
+function qualityChange(){
+document.getElementById('qualityText').textContent=
+'کیفیت انتخاب‌شده: '+document.getElementById('quality').value;
+}
+setInterval(()=>{
+foodLevel=Math.max(0,foodLevel-1);
+waterLevel=Math.max(0,waterLevel-1);
+playLevel=Math.max(0,playLevel-1);
+update();
+},5000);
+update();
+</script>
+</body>
+</html>
