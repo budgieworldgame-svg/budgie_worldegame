@@ -4,99 +4,332 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Budgie World</title>
+
 <style>
-body{margin:0;background:#e8f1e5;color:#244333;font-family:tahoma;text-align:center}
-header{background:#174d38;color:white;padding:18px}
-h1{margin:5px}
-main{padding:12px;max-width:650px;margin:auto}
-.cage{background:linear-gradient(#e9f5e9,#b9d8bd);border:7px solid #879b8d;border-radius:18px;margin:15px 0;padding:15px;box-shadow:0 4px 12px #0002}
-.birds{display:flex;justify-content:space-around;flex-wrap:wrap}
-.bird{font-size:58px;padding:12px}
-.name{font-size:14px;font-weight:bold}
-.info{background:#fff;padding:10px;border-radius:12px;margin:8px}
-button{background:#20734e;color:white;border:0;border-radius:12px;padding:13px;margin:5px;font-size:15px}
-button:active{background:#12432e}
-.bar{background:#d6e0d6;border-radius:10px;height:12px;margin:5px}
-.fill{height:12px;border-radius:10px;background:#48a66b}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ overflow:hidden;
+ background:#dcebdc;
+ font-family:tahoma,Arial;
+ color:#20352a;
+}
+#game{position:fixed;inset:0}
+#ui{
+ position:fixed;
+ top:10px;
+ left:10px;
+ right:10px;
+ z-index:5;
+ pointer-events:none;
+}
+.panel{
+ background:#ffffffed;
+ border-radius:14px;
+ padding:10px;
+ margin-bottom:8px;
+ box-shadow:0 3px 12px #0002;
+ pointer-events:auto;
+}
+h2{margin:0 0 5px;font-size:19px}
+button,select{
+ border:0;
+ border-radius:9px;
+ padding:10px;
+ margin:3px;
+ background:#237c4b;
+ color:white;
+ font-size:13px;
+}
+#bottom{
+ position:fixed;
+ bottom:12px;
+ left:10px;
+ right:10px;
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ z-index:5;
+}
+#info{
+ position:fixed;
+ bottom:80px;
+ right:10px;
+ left:10px;
+ z-index:5;
+ text-align:center;
+}
+.small{font-size:12px;color:#52675a}
 </style>
 </head>
+
 <body>
-<header>
-<h1>🐦 Budgie World</h1>
-<p>دنیای مرغ عشق‌ها</p>
-</header>
-<main>
-<h2>قفس اول ـ جفت سبز</h2>
-<div class="cage">
-<div class="birds">
-<div><div class="bird">🦜</div><div class="name">سبز نر</div></div>
-<div><div class="bird">🦜</div><div class="name">سبز ماده</div></div>
-</div>
-🥣 غذا　 💧 آب　 🪺 لانه　 🪵 نشیمن
+<div id="game"></div>
+
+<div id="ui">
+ <div class="panel">
+  <h2>🐦 Budgie World</h2>
+  <div id="welcome">به دنیای مرغ عشق‌ها خوش آمدی!</div>
+  <div class="small">نسخه آزمایشی سه‌بعدی</div>
+ </div>
 </div>
 
-<h2>قفس دوم ـ جفت آبی</h2>
-<div class="cage">
-<div class="birds">
-<div><div class="bird">🦜</div><div class="name">آبی نر</div></div>
-<div><div class="bird">🦜</div><div class="name">آبی ماده</div></div>
-</div>
-🥣 غذا　 💧 آب　 🪺 لانه　 🪵 نشیمن
+<div id="info">
+ <div class="panel" id="details">
+  برای دیدن اطلاعات، روی یکی از قفس‌ها لمس کن.
+ </div>
 </div>
 
-<div class="info">
-<h3>مراقبت از پرنده‌ها</h3>
-<button onclick="feed()">🥣 غذا دادن</button>
-<button onclick="water()">💧 آب دادن</button>
-<button onclick="play()">🪀 بازی کردن</button>
+<div id="bottom">
+ <button onclick="changeLanguage()">🌐 زبان</button>
+ <select id="quality" onchange="setQuality(this.value)">
+  <option value="low">گرافیک پایین</option>
+  <option value="medium" selected>گرافیک متوسط</option>
+  <option value="high">گرافیک بالا</option>
+ </select>
+ <button onclick="resetCamera()">🔄 دوربین</button>
 </div>
 
-<div class="info">
-<h3>وضعیت پرنده‌ها</h3>
-<p id="status">پرنده‌ها خوشحال هستند.</p>
-<p>غذا</p><div class="bar"><div id="foodbar" class="fill" style="width:80%"></div></div>
-<p>آب</p><div class="bar"><div id="waterbar" class="fill" style="width:80%"></div></div>
-<p>بازی</p><div class="bar"><div id="playbar" class="fill" style="width:80%"></div></div>
-</div>
-
-<div class="info">
-<h3>تنظیمات گرافیک</h3>
-<select id="quality" onchange="qualityChange()">
-<option>خودکار</option>
-<option>پایین</option>
-<option>متوسط</option>
-<option>بالا</option>
-</select>
-<p id="qualityText">کیفیت خودکار فعال است.</p>
-</div>
-</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
-let foodLevel=80,waterLevel=80,playLevel=80;
-function update(){
-document.getElementById('foodbar').style.width=foodLevel+'%';
-document.getElementById('waterbar').style.width=waterLevel+'%';
-document.getElementById('playbar').style.width=playLevel+'%';
-let s='پرنده‌ها خوشحال هستند.';
-if(foodLevel<30)s='پرنده‌ها گرسنه هستند!';
-else if(waterLevel<30)s='پرنده‌ها تشنه هستند!';
-else if(playLevel<30)s='پرنده‌ها به بازی نیاز دارند.';
-document.getElementById('status').textContent=s;
+if(!window.THREE){
+ document.getElementById("game").innerHTML=
+ "<div style='padding:30px'>برای اجرای بازی اتصال اینترنت را بررسی کن.</div>";
+ throw new Error("Three.js not loaded");
 }
-function feed(){foodLevel=Math.min(100,foodLevel+25);update();}
-function water(){waterLevel=Math.min(100,waterLevel+25);update();}
-function play(){playLevel=Math.min(100,playLevel+25);update();}
-function qualityChange(){
-document.getElementById('qualityText').textContent=
-'کیفیت انتخاب‌شده: '+document.getElementById('quality').value;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xc9e6d0);
+scene.fog=new THREE.Fog(0xc9e6d0,18,38);
+
+const camera=new THREE.PerspectiveCamera(
+ 55,innerWidth/innerHeight,0.1,100
+);
+
+let target=new THREE.Vector3(0,1.3,0);
+let radius=11;
+let angle=0.5;
+let elevation=0.32;
+
+function updateCamera(){
+ camera.position.set(
+  target.x+radius*Math.sin(angle)*Math.cos(elevation),
+  target.y+radius*Math.sin(elevation),
+  target.z+radius*Math.cos(angle)*Math.cos(elevation)
+ );
+ camera.lookAt(target);
 }
-setInterval(()=>{
-foodLevel=Math.max(0,foodLevel-1);
-waterLevel=Math.max(0,waterLevel-1);
-playLevel=Math.max(0,playLevel-1);
-update();
-},5000);
-update();
-</script>
-</body>
-</html>
+updateCamera();
+
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,
+ powerPreference:"high-performance"
+});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.getElementById("game").appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x829b83,1.1));
+
+const sun=new THREE.DirectionalLight(0xffffff,1.1);
+sun.position.set(5,10,7);
+sun.castShadow=true;
+scene.add(sun);
+
+function material(color,roughness=0.8){
+ return new THREE.MeshStandardMaterial({
+  color:color,
+  roughness:roughness
+ });
+}
+
+const floor=new THREE.Mesh(
+ new THREE.PlaneGeometry(50,50),
+ material(0x9bbd91)
+);
+floor.rotation.x=-Math.PI/2;
+floor.position.y=-0.05;
+floor.receiveShadow=true;
+scene.add(floor);
+
+// محیط و درختچه‌ها
+for(let i=0;i<18;i++){
+ let x=(Math.random()-.5)*24;
+ let z=(Math.random()-.5)*22;
+ if(Math.abs(x)<4 && Math.abs(z)<4)continue;
+
+ let bush=new THREE.Mesh(
+  new THREE.SphereGeometry(.35+Math.random()*.35,12,10),
+  material(0x528b55)
+ );
+ bush.position.set(x,.2,z);
+ bush.scale.y=.7;
+ scene.add(bush);
+}
+
+// ساخت قفس
+const cages=[];
+const birds=[];
+
+function box(w,h,d,color,x,y,z){
+ let m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  material(color)
+ );
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ scene.add(m);
+ return m;
+}
+
+function createCage(x,z,color,name){
+ const group=new THREE.Group();
+ group.position.set(x,0,z);
+ scene.add(group);
+
+ const metal=material(0x87969a,.45);
+ const base= new THREE.Mesh(
+  new THREE.BoxGeometry(3.3,.22,2.4),
+  material(0x596c66)
+ );
+ base.position.y=.12;
+ group.add(base);
+
+ const roof=new THREE.Mesh(
+  new THREE.BoxGeometry(3.3,.12,2.4),
+  material(0x71898a)
+ );
+ roof.position.y=3;
+ group.add(roof);
+
+ // میله‌های عمودی
+ for(let side of [-1,1]){
+  for(let i=0;i<13;i++){
+   let xx=-1.5+i*.25;
+   let bar=new THREE.Mesh(
+    new THREE.CylinderGeometry(.025,.025,2.85,6),
+    metal
+   );
+   bar.position.set(xx,1.58,side*1.12);
+   group.add(bar);
+  }
+  for(let i=0;i<9;i++){
+   let zz=-1.05+i*.26;
+   let bar=new THREE.Mesh(
+    new THREE.CylinderGeometry(.025,.025,2.85,6),
+    metal
+   );
+   bar.position.set(side*1.58,1.58,zz);
+   group.add(bar);
+  }
+ }
+
+ // نشیمن
+ let perch=new THREE.Mesh(
+  new THREE.CylinderGeometry(.07,.07,2.7,10),
+  material(0x987044)
+ );
+ perch.rotation.z=Math.PI/2;
+ perch.position.set(0,1.05,0);
+ group.add(perch);
+
+ // ظرف غذا
+ let bowl=new THREE.Mesh(
+  new THREE.CylinderGeometry(.28,.2,.17,20),
+  material(0xe4b84b)
+ );
+ bowl.position.set(-1.05,.35,.7);
+ group.add(bowl);
+
+ // آبخوری
+ let water=new THREE.Mesh(
+  new THREE.CylinderGeometry(.16,.16,.55,16),
+  material(0x54a9dc,.3)
+ );
+ water.position.set(1.2,.65,.7);
+ group.add(water);
+
+ // لانه
+ let nest=new THREE.Mesh(
+  new THREE.BoxGeometry(.8,.65,.65),
+  material(0xb78a58)
+ );
+ nest.position.set(1,2.25,-.65);
+ group.add(nest);
+
+ const outline=new THREE.Mesh(
+  new THREE.BoxGeometry(3.5,3.2,2.6),
+  new THREE.MeshBasicMaterial({
+   color:color,
+   wireframe:true,
+   transparent:true,
+   opacity:.0
+  })
+ );
+ outline.position.y=1.55;
+ group.add(outline);
+
+ cages.push({group,name,outline,color});
+
+ return group;
+}
+
+createCage(-2,0,0x42a94c,"قفس مرغ عشق‌های سبز");
+createCage(2,0,0x348bdf,"قفس مرغ عشق‌های آبی");
+
+// ساخت مرغ عشق سه‌بعدی
+function createBird(x,y,z,color,name){
+ const bird=new THREE.Group();
+ bird.position.set(x,y,z);
+ scene.add(bird);
+
+ const bodyMat=material(color);
+ const yellow=material(0xffdf55);
+ const black=material(0x202020);
+ const white=material(0xffffff);
+ const orange=material(0xff8a30);
+
+ function part(geometry,mat,px,py,pz){
+  let m=new THREE.Mesh(geometry,mat);
+  m.position.set(px,py,pz);
+  m.castShadow=true;
+  bird.add(m);
+  return m;
+ }
+
+ // بدن
+ part(new THREE.SphereGeometry(.28,18,14),bodyMat,0,0,0);
+
+ // سر
+ part(new THREE.SphereGeometry(.23,18,14),yellow,0,.29,.03);
+
+ // بال‌ها
+ let wingMat=material(color);
+ let left=part(new THREE.SphereGeometry(.11,.12,.27,12),wingMat,-.23,.03,0);
+ left.scale.set(1,1.5,.65);
+
+ let right=part(new THREE.SphereGeometry(.11,.12,.27,12),wingMat,.23,.03,0);
+ right.scale.set(1,1.5,.65);
+
+ // دم
+ let tail=part(new THREE.ConeGeometry(.075,.62,8),bodyMat,0,-.02,-.48);
+ tail.rotation.x=-Math.PI/2;
+
+ // منقار
+ let beak=part(new THREE.ConeGeometry(.065,.13,8),orange,0,.25,.25);
+ beak.rotation.x=Math.PI/2;
+
+ // چشم‌ها
+ for(let side of [-1,1]){
+  part(new THREE.SphereGeometry(.035,10,10),white,side*.12,.34,.19);
+  part(new THREE.SphereGeometry(.019,10,10),black,side*.12,.34,.22);
+ }
+
+ // پاها
+ for(let side of [-1,1]){
+  let leg=part(new THREE.CylinderGeometry(.018,.018,.13,6),
+  orange,side*.09,-.24,.02);
